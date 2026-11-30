@@ -10,6 +10,7 @@ from contextlib import ExitStack
 
 from openpyxl import load_workbook
 from date_values import json_date_value
+from age_values import apply_start_age
 
 
 def normalize_state(heading, value):
@@ -114,6 +115,7 @@ def convert(source, destination, sheet=None, header_row=1, report=None, progress
                 if original_output:
                     if count:original_output.write(',\n')
                     original_output.write(json.dumps(record,ensure_ascii=False,allow_nan=False))
+                if not records_only:apply_start_age(record['data'])
                 if records_only:
                     record = record['data']
                 elif record_transform:

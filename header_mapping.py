@@ -7,6 +7,7 @@ import zipfile
 
 from openpyxl import Workbook, load_workbook
 from excel_to_json import convert, normalize_state
+from age_values import apply_start_age
 from json_compression import compress_json
 from date_values import date_only,json_date_value,is_date_heading,SHORT_DATE_FORMAT
 
@@ -111,6 +112,7 @@ def standardize(source, folder, mapping, sheet=None, header_row=1, allow_missing
         old=record['data']
         mapped={t:json_date_value(t,old[mapping[t]] if mapping[t] else None) for t in TARGET}
         for heading in states:mapped[heading]=normalize_state(heading,mapped[heading])
+        apply_start_age(mapped)
         if worksheet is not None:
             from openpyxl.cell import WriteOnlyCell
             values=[]
