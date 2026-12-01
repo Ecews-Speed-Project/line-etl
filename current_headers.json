@@ -126,5 +126,7 @@
   "ValidBiometric",
   "recapture",
   "RecapturedDate",
-  "Recapture_count"
+  "Recapture_count",
+  "AgeBand_AtStart",
+  "AgeBand"
 ]

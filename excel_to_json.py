@@ -10,7 +10,7 @@ from contextlib import ExitStack
 
 from openpyxl import load_workbook
 from date_values import json_date_value
-from age_values import apply_start_age
+from age_values import apply_start_age,apply_age_bands,AGE_BAND_COLUMNS
 
 
 def normalize_state(heading, value):
@@ -82,6 +82,7 @@ def convert(source, destination, sheet=None, header_row=1, report=None, progress
             if original_destination:
                 original_output=resources.enter_context(Path(original_destination).open('w',encoding='utf-8'))
                 original_output.write(json.dumps(metadata,ensure_ascii=False)[:-1]+', "records": [\n')
+            if not records_only and any(''.join(c for c in h.casefold() if c.isalnum()) in ('ageatstartofart','currentage','agebandatstart','ageband') for h in headers):metadata=dict(metadata,headers=headers+[h for h in AGE_BAND_COLUMNS if h not in headers])
             if metadata_transform:metadata=metadata_transform(metadata)
             output.write('[\n' if records_only else json.dumps(metadata, ensure_ascii=False)[:-1] + ', "records": [\n')
             for row_number, (cells, cached_cells) in enumerate(zip(rows, cached_rows), header_row + 1):
@@ -115,7 +116,9 @@ def convert(source, destination, sheet=None, header_row=1, report=None, progress
                 if original_output:
                     if count:original_output.write(',\n')
                     original_output.write(json.dumps(record,ensure_ascii=False,allow_nan=False))
-                if not records_only:apply_start_age(record['data'])
+                if not records_only:
+                    apply_start_age(record['data'])
+                    apply_age_bands(record['data'])
                 if records_only:
                     record = record['data']
                 elif record_transform:

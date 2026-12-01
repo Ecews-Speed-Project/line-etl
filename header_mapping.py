@@ -7,7 +7,7 @@ import zipfile
 
 from openpyxl import Workbook, load_workbook
 from excel_to_json import convert, normalize_state
-from age_values import apply_start_age
+from age_values import apply_start_age,apply_age_bands,AGE_BAND_COLUMNS
 from json_compression import compress_json
 from date_values import date_only,json_date_value,is_date_heading,SHORT_DATE_FORMAT
 
@@ -68,7 +68,7 @@ def propose(headers):
         elif len(candidates) == 1:
             mappings[target], statuses[target] = candidates[0], 'formatting match'
         else:
-            mappings[target], statuses[target] = None, 'missing' if not candidates else 'ambiguous'
+            mappings[target], statuses[target] = None, ('calculated' if target in AGE_BAND_COLUMNS else 'missing') if not candidates else 'ambiguous'
     used = {h for h in mappings.values() if h}
     return dict(target_headers=TARGET, source_headers=headers, mapping=mappings, statuses=statuses,
                 unmapped_source=[h for h in headers if h not in used],
@@ -83,7 +83,7 @@ def standardize(source, folder, mapping, sheet=None, header_row=1, allow_missing
     selected=[v for v in mapping.values() if v is not None]
     if len(selected)!=len(set(selected)):
         raise ValueError('Each source heading can map to only one target heading')
-    missing=[t for t in TARGET if mapping[t] is None]
+    missing=[t for t in TARGET if mapping[t] is None and t not in AGE_BAND_COLUMNS]
     if missing and not allow_missing:
         raise ValueError('Resolve missing headings or explicitly allow empty columns')
     report={}
@@ -113,6 +113,7 @@ def standardize(source, folder, mapping, sheet=None, header_row=1, allow_missing
         mapped={t:json_date_value(t,old[mapping[t]] if mapping[t] else None) for t in TARGET}
         for heading in states:mapped[heading]=normalize_state(heading,mapped[heading])
         apply_start_age(mapped)
+        apply_age_bands(mapped)
         if worksheet is not None:
             from openpyxl.cell import WriteOnlyCell
             values=[]
