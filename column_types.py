@@ -2,6 +2,9 @@
 from header_mapping import TARGET
 PERSONAL_FIELDS=('Surname','Firstname','Educationallevel','MaritalStatus','JobStatus','PhoneNo','Address')
 
+VERIFICATION_FIELDS=('verificationDate', 'verificationOutcome', 'verificationStatus', 'verificationSeenAt', 'verificationServices', 'verificationPimsVerified', 'verificationPimsOutcome')
+ADDITIONAL_FIELDS=PERSONAL_FIELDS+('AgeBand_AtStart','AgeBand','FingerPrint Status')+VERIFICATION_FIELDS
+
 INTEGERS = set('Ageatstartofart Ageinmonths DaysOnART DaysOfARVRefill Current_Age CurrentAge_Months INHDaysOfARVRefill Days_To_Schedule Recapture_count'.split())
 DECIMALS = set('CurrentViralLoad LastWeight LastHeight BMI FirstCD4'.split())
 DATES = set('''HIVConfirmedDate ARTStartDate Pharmacy_LastPickupdate

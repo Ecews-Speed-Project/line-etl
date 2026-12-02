@@ -128,5 +128,13 @@
   "RecapturedDate",
   "Recapture_count",
   "AgeBand_AtStart",
-  "AgeBand"
+  "AgeBand",
+  "FingerPrint Status",
+  "verificationDate",
+  "verificationOutcome",
+  "verificationStatus",
+  "verificationSeenAt",
+  "verificationServices",
+  "verificationPimsVerified",
+  "verificationPimsOutcome"
 ]

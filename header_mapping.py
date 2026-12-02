@@ -18,12 +18,13 @@ PRIORITY_ALIASES={
     'TPT_Startdate':'First_INH_Pickupdate',
     'TPT_Completion_date':'Last_INH_Pickupdate',
 }
-SUGGESTIONS = {
+PRIORITY_ALIASES.update({
     'TB_Screening_Date': 'IPT_Screening_Date',
     'TPTOutcome': 'IPTOutcome',
     'ReasonforstoppingTPT': 'ReasonforstoppingIPT',
     'TPTOutcomeDate': 'IPTOutcomeDate',
-}
+})
+SUGGESTIONS = {}
 
 
 def normalized(value):

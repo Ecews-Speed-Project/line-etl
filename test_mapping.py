@@ -76,8 +76,8 @@ class MappingTests(unittest.TestCase):
     def test_conservative_suggestions_and_ambiguity(self):
         report = propose(['IP', 'IPTOutcome', 'Other_Test\\_(TB-LAM_LF-LAM_etc)', 'First_INH_Pickupdate', 'Last_INH_Pickupdate'])
         self.assertEqual(report['mapping']['IP'], 'IP')
-        self.assertIsNone(report['mapping']['TPTOutcome'])
-        self.assertEqual(report['suggestions']['TPTOutcome'], 'IPTOutcome')
+        self.assertEqual(report['mapping']['TPTOutcome'], 'IPTOutcome')
+        self.assertEqual(report['statuses']['TPTOutcome'], 'automatic alias')
         self.assertEqual(report['mapping']['TPT_Startdate'],'First_INH_Pickupdate')
         self.assertEqual(report['mapping']['Other_Test_(TB-LAM_LF-LAM_etc)'], 'Other_Test\\_(TB-LAM_LF-LAM_etc)')
         report = propose(['PATIENT ID', 'patient-id'])
@@ -112,6 +112,15 @@ class MappingTests(unittest.TestCase):
             mapping['TPTOutcomeDate'] = 'IPTOutcome'
             with self.assertRaisesRegex(ValueError, 'only one'):
                 standardize(source, folder, mapping, allow_missing=True)
+
+    def test_approved_manual_mappings_are_automatic(self):
+        aliases={'TB_Screening_Date':'IPT_Screening_Date','TPTOutcome':'IPTOutcome','ReasonforstoppingTPT':'ReasonforstoppingIPT','TPTOutcomeDate':'IPTOutcomeDate'}
+        report=propose(list(aliases.values()))
+        for target,source in aliases.items():
+            self.assertEqual(report['mapping'][target],source)
+            self.assertEqual(report['statuses'][target],'automatic alias')
+        formatted=propose(['ipt screening date','ipt outcome','reason for stopping IPT','ipt outcome date'])
+        for target in aliases:self.assertIsNotNone(formatted['mapping'][target])
 
 
 if __name__ == '__main__':

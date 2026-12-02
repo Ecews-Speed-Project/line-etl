@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 from psycopg import sql
 import psycopg
-from column_types import TYPES, SAFE_CAST_BODY, PERSONAL_FIELDS
+from column_types import TYPES, SAFE_CAST_BODY, PERSONAL_FIELDS, ADDITIONAL_FIELDS
 from periods import period_type,parse_workflow_period,migrate_quarterly_periods
 
 HEADERS = json.loads((Path(__file__).parent / 'current_headers.json').read_text(encoding='utf-8'))
@@ -31,7 +31,7 @@ def flatten(connection, schema='public', source_table='linelist_records',progres
             text_definitions = sql.SQL(', ').join(sql.SQL('{} text').format(sql.Identifier(h)) for h in HEADERS)
             cur.execute(sql.SQL('CREATE TABLE IF NOT EXISTS {} ({})').format(target, definitions))
             cur.execute(sql.SQL('ALTER TABLE {} ADD COLUMN IF NOT EXISTS period {}').format(target,sql.SQL(period_type(schema))))
-            additions=sql.SQL(', ').join(sql.SQL('ADD COLUMN IF NOT EXISTS {} text').format(sql.Identifier(h)) for h in PERSONAL_FIELDS)
+            additions=sql.SQL(', ').join(sql.SQL('ADD COLUMN IF NOT EXISTS {} text').format(sql.Identifier(h)) for h in ADDITIONAL_FIELDS)
             cur.execute(sql.SQL('ALTER TABLE {} {}').format(target,additions))
             cur.execute(sql.SQL('ALTER TABLE {} ADD COLUMN IF NOT EXISTS period {}, ADD COLUMN IF NOT EXISTS source_snapshot_sha256 text').format(source,sql.SQL(period_type(schema))))
             if schema=='quarterly':migrate_quarterly_periods(conn)
